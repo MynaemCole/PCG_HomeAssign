@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
-using System.Security.Cryptography;
+using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class Driver : MonoBehaviour
 {
@@ -11,37 +12,17 @@ public class Driver : MonoBehaviour
     [SerializeField] float regularSpeed = 5f;
     [SerializeField] TMP_Text boostText;
     [SerializeField] TMP_Text healthText;
+    SpriteRenderer spriteRenderer;
+
     int health = 100;
-
-    void OnTriggerEnter2D(Collider2D collision)
-    {
-        if (collision.CompareTag("Boost"))
-        {
-            if (moveSpeed != boostSpeed)
-            {
-                moveSpeed = boostSpeed;                
-                boostText.gameObject.SetActive(true);
-                Destroy(collision.gameObject);
-            }
-            
-        }
-    }
-
-    void OnCollisionEnter2D(Collision2D collision)
-    {
-        moveSpeed = regularSpeed;
-        boostText.gameObject.SetActive(false);
-
-        health -= 10;
-        healthText.text = "Health: " + health;
-    }
-
-
+    
+ 
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         boostText.gameObject.SetActive(false);
     }
 
@@ -78,6 +59,60 @@ public class Driver : MonoBehaviour
         transform.Rotate(0, 0, steerAmount);
         transform.Translate(0, moveAmount, 0);
     }
+
+
+
+ IEnumerator FlashRed()
+    {
+            for (int i = 0; i < 5; i++)
+            {
+                spriteRenderer.color = Color.red;
+                yield return new WaitForSeconds(0.1f);
+                spriteRenderer.color = Color.white;
+                yield return new WaitForSeconds(0.1f);
+            }
+    }
+
+
+    IEnumerator GameOverDelay()
+    {
+         yield return new WaitForSeconds(2);
+        SceneManager.LoadScene("GameOver");
+    }
+       
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        moveSpeed = regularSpeed;
+        boostText.gameObject.SetActive(false);
+
+        health -= 10;
+        healthText.text = "Health: " + health;
+        StartCoroutine(FlashRed());
+
+        if (health == 0) {
+           StartCoroutine(GameOverDelay());
+        }
+
+    }
+
+   
+    
+
+     void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.CompareTag("Boost"))
+        {
+            if (moveSpeed != boostSpeed)
+            {
+                moveSpeed = boostSpeed;                
+                boostText.gameObject.SetActive(true);
+                Destroy(collision.gameObject);
+            }
+            
+        }
+    }
+
 
 
 }

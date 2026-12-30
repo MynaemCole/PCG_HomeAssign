@@ -1,4 +1,8 @@
 using UnityEngine;
+using TMPro;
+using System.Collections;
+using UnityEngine.SceneManagement;
+
 
 public class Collision : MonoBehaviour
 {
@@ -7,7 +11,9 @@ public class Collision : MonoBehaviour
     [SerializeField] [Range(0,1)] float pickupVolume = 0.5f;
     [SerializeField] AudioClip deliverySFX;
     [SerializeField] [Range(0,1)] float deliveryVolume = 0.5f;
-
+    [SerializeField] TMP_Text scoreText;
+    int Score = 0;
+    bool win = false;
     bool hasPackage = false;
 
     [SerializeField] float destroyDelay = 0.5f;
@@ -27,9 +33,25 @@ public class Collision : MonoBehaviour
         {
             Debug.Log("Package Delivered");
             AudioSource.PlayClipAtPoint(deliverySFX, Camera.main.transform.position, deliveryVolume);
+            Score += 10;
+            scoreText.text = "Score: " + Score;
             hasPackage = false;
-            GetComponent<ParticleSystem>().Stop();    
+            GetComponent<ParticleSystem>().Stop();  
+
+
+            if (Score == 100) {
+                if (!win) {
+                    win = true;
+                    StartCoroutine(WinScene());
+                }
+            }  
         }
+
         
     }
+    IEnumerator WinScene() {
+            yield return new WaitForSeconds(2); 
+            SceneManager.LoadScene("WinScene");
+        }
+        
 }
