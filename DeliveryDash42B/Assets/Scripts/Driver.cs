@@ -86,6 +86,13 @@ public class Driver : MonoBehaviour
             boostText.gameObject.SetActive(false);
         }
 
+    IEnumerator RespawnBoost(GameObject boost)
+    {
+    boost.SetActive(false);
+    yield return new WaitForSeconds(7);
+    boost.SetActive(true);
+    }
+
     void OnCollisionEnter2D(Collision2D collision)
     {
         moveSpeed = regularSpeed;
@@ -112,7 +119,9 @@ public class Driver : MonoBehaviour
             {
                 moveSpeed = boostSpeed;                
                 boostText.gameObject.SetActive(true);
-                Destroy(collision.gameObject);
+                // boost respawn
+                StartCoroutine(RespawnBoost(collision.gameObject));
+                // boost duration
                 StopCoroutine("BoostDuration");
                 StartCoroutine("BoostDuration");
                 
