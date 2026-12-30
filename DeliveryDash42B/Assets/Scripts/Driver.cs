@@ -79,7 +79,12 @@ public class Driver : MonoBehaviour
          yield return new WaitForSeconds(2);
         SceneManager.LoadScene("GameOver");
     }
-       
+    IEnumerator BoostDuration()
+        {
+            yield return new WaitForSeconds(5);
+            moveSpeed = regularSpeed;
+            boostText.gameObject.SetActive(false);
+        }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
@@ -108,6 +113,9 @@ public class Driver : MonoBehaviour
                 moveSpeed = boostSpeed;                
                 boostText.gameObject.SetActive(true);
                 Destroy(collision.gameObject);
+                StopCoroutine("BoostDuration");
+                StartCoroutine("BoostDuration");
+                
             }
             
         }
